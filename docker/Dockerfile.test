@@ -1,7 +1,10 @@
-# dashboard-base is the image built from docker/Dockerfile, see additional_contexts in docker-compose.tests.yml
+# dashboard-base is built from docker/Dockerfile and server-test is the
+# server test image. Both are supplied by docker-compose.tests.yml.
+FROM server-test AS server-test
 FROM dashboard-base
 
 WORKDIR /usr/src/app
+COPY --from=server-test /usr/src/app/emission /usr/src/app/emission
 COPY requirements-dev.txt dashboard_setup/
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
 RUN bash -c "source setup/activate.sh && pip install -r dashboard_setup/requirements-dev.txt && python -m playwright install --with-deps chromium"

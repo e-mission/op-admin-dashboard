@@ -30,6 +30,13 @@ This runs two tests:
 
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
 
+The Compose test build also builds the server base and test images from the
+matching `e-mission-server` checkout in `server/` (check it out there before
+running the Compose commands locally). The production dashboard
+image extends the server base; the test image adds the server test modules/data
+to the dashboard base. GitHub Actions checks out the matching server revision
+automatically.
+
 **Build Status:** ✅ The rebuild with `docker compose -f docker-compose.tests.yml up -d --build` completes successfully. Both the main dashboard image (`e-mission/opdash:0.0.1`) and test image (`e-mission/opdash-tests:0.0.1`) build without errors.
 
 **Test Status:** ✅ **ALL TESTS PASSING**

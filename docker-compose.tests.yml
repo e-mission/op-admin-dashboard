@@ -1,9 +1,27 @@
 # docker-compose.tests.yml
 services:
+  server-base:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile
+    image: e-mission/server-base:local
+
+  server-test:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile.test
+      additional_contexts:
+        server-base: service:server-base
+    image: e-mission/server-test:local
+
   dashboard:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      additional_contexts:
+        server-base: service:server-base
     image: e-mission/opdash:0.0.1
     environment:
       DASH_DEBUG_MODE: "False"
@@ -31,6 +49,7 @@ services:
       dockerfile: docker/Dockerfile.test
       additional_contexts:
         dashboard-base: service:dashboard
+        server-test: service:server-test
     image: e-mission/opdash-tests:0.0.1
     environment:
       APP_HOST: dashboard
