@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       additional_contexts:
-        server-base: docker-image://ghcr.io/e-mission/e-mission-server:master
+        server-base: docker-image://ghcr.io/e-mission/e-mission-server:v4.0.2
     image: e-mission/opdash:0.0.1
     ports:
       - "8050:8050"
