@@ -36,7 +36,6 @@ jobs:
       with:
         context: .
         file: docker/Dockerfile
-        build-contexts: server-base=docker-image://ghcr.io/e-mission/e-mission-server:v4.0.2
         platforms: linux/amd64,linux/arm64/v8
         push: true
         tags: ghcr.io/e-mission/op-admin-dashboard:${{ github.event.release.tag_name }}

@@ -2,12 +2,9 @@
 version: "3"
 services:
   dashboard:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      additional_contexts:
-        server-base: docker-image://ghcr.io/e-mission/e-mission-server:v4.0.2
-    image: e-mission/opdash:0.0.1
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
     ports:
       - "8050:8050"
     environment:
@@ -28,26 +25,21 @@ services:
       COGNITO_AUTH_URL: ''
       REACT_VERSION: "19.2.4"
       STORE_CALLBACK_ERROR_MODE: "fallback"
-    networks:
-       - emission
     deploy:
       restart_policy:
           condition: on-failure
     depends_on:
       - db
   db:
-    image: mongo:8.0.4
+    extends:
+      file: docker-compose.images.yml
+      service: db
     deploy:
       replicas: 1
       restart_policy:
         condition: on-failure
     volumes:
       - mongo-data:/data/db
-    networks:
-       - emission
-
-networks:
-  emission:
 
 volumes:
   mongo-data:
