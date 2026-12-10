@@ -4,6 +4,10 @@ updates:
     directory: "/docker"
     schedule:
       interval: "daily"
+    groups:
+      dashboard-images:
+        patterns:
+          - "ghcr.io/e-mission/e-mission-server"
 
   - package-ecosystem: "pip"
     directory: "/"

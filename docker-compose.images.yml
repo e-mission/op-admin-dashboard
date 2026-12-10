@@ -1,0 +1,21 @@
+services:
+  dashboard-base:
+    image: e-mission/opdash:0.0.1
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+
+  dashboard-test:
+    image: e-mission/opdash-tests:0.0.1
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.test
+      additional_contexts:
+        dashboard-base: service:dashboard-base
+
+  db:
+    image: mongo:8.0.4
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 2s
+      retries: 30

@@ -21,7 +21,7 @@ The easiest method to accomplish this is to use the docker container, which is b
 The smoke tests verify both HTTP connectivity and browser rendering of the authenticated dashboard. They run via docker-compose with the app as a service (not subprocess), eliminating system Python dependencies.
 
 ```bash
-docker-compose -f docker-compose.tests.yml run --rm dashboard-tests
+docker-compose -f docker-compose.tests.yml up --exit-code-from dashboard-tests
 ```
 
 This runs two tests:
@@ -29,6 +29,21 @@ This runs two tests:
 - **`test_app_renders_in_browser`** - Logs in with test credentials (user: `hello`, password: `world`), verifies the authenticated page renders in a headless Chromium browser, checks for browser console ERRORs (React version mismatches, CSP violations, component errors, etc.), and reports all application-level errors (500 responses, callback failures)
 
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
+
+Production uses the `dashboard-base` image, built directly from
+`e-mission-server:v5.0.0`. Development and tests share the `dashboard-test`
+image, which adds test dependencies and the server's `emission` package from
+the published `e-mission-server:v5.0.0-test` image. Both stacks mount the
+dashboard source and tests from the working tree. Shared image and MongoDB
+healthcheck definitions live in `docker-compose.images.yml`.
+
+To run the smoke tests against the dashboard started by the development stack,
+start it with `docker-compose -f docker-compose-dev.yml up -d`, then run:
+
+```bash
+docker-compose -f docker-compose-dev.yml exec dashboard bash -c \
+  'APP_HOST=localhost APP_PORT=8050 /usr/src/app/dashboard_setup/start_tests.sh tests/test_app_startup.py -v -s'
+```
 
 **Build Status:** ✅ The rebuild with `docker compose -f docker-compose.tests.yml up -d --build` completes successfully. Both the main dashboard image (`e-mission/opdash:0.0.1`) and test image (`e-mission/opdash-tests:0.0.1`) build without errors.
 

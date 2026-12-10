@@ -3,10 +3,9 @@
 version: "3"
 services:
   dashboard:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: e-mission/opdash:0.0.1
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
     environment:
       DASH_DEBUG_MODE: "False"
       DASH_SILENCE_ROUTES_LOGGING: "False"
@@ -21,8 +20,6 @@ services:
       REACT_VERSION: "19.2.4"
       STORE_CALLBACK_ERROR_MODE: "fallback"
       DASH_ENV: "dev"
-    networks:
-       - emission
     deploy:
       restart_policy:
           condition: on-failure
@@ -30,26 +27,20 @@ services:
       - db
       - nginxrp
   db:
-    image: mongo:4.4.0
+    extends:
+      file: docker-compose.images.yml
+      service: db
     deploy:
       replicas: 1
       restart_policy:
         condition: on-failure
-    networks:
-       - emission
   nginxrp:
     image: nginx:1.24.0
     deploy:
       replicas: 1
       restart_policy:
         condition: on-failure
-    networks:
-       - emission
     volumes:
       - ./docker/ngnix.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "8060:80"
-
-  
-networks:
-  emission:

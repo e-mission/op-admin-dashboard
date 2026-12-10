@@ -1,10 +1,16 @@
 # docker-compose.tests.yml
 services:
+  dashboard-base:
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
+    scale: 0
+
   dashboard:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: e-mission/opdash:0.0.1
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-test
+    command: ["/bin/bash", "/usr/src/app/dashboard_setup/start.sh"]
     environment:
       DASH_DEBUG_MODE: "False"
       DASH_SERVER_PORT: 8050
@@ -26,12 +32,9 @@ services:
       - ./app_sidebar_collapsible.py:/usr/src/app/app_sidebar_collapsible.py
   
   dashboard-tests:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.test
-      additional_contexts:
-        dashboard-base: service:dashboard
-    image: e-mission/opdash-tests:0.0.1
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-test
     environment:
       APP_HOST: dashboard
       APP_PORT: 8050
@@ -41,6 +44,8 @@ services:
     volumes:
       - ./tests:/usr/src/app/tests
     command: bash -c "source setup/activate.sh && pytest tests/test_app_startup.py -v -s"
-  
+
   db:
-    image: mongo:8.0.4
+    extends:
+      file: docker-compose.images.yml
+      service: db

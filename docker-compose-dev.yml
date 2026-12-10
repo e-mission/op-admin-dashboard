@@ -1,11 +1,17 @@
-# docker-compose.yml
+# Development stack
 version: "3"
 services:
+  dashboard-base:
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
+    scale: 0
+
   dashboard:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: e-mission/opdash:0.0.1
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-test
+    command: ["/bin/bash", "/usr/src/app/dashboard_setup/start.sh"]
     ports:
       - "8050:8050"
     environment:
@@ -23,31 +29,27 @@ services:
       REACT_VERSION: "19.2.4"
       STORE_CALLBACK_ERROR_MODE: "error"
       DASH_ENV: "dev"
-    networks:
-       - emission
     volumes:
       - ./pages:/usr/src/app/pages
       - ./utils:/usr/src/app/utils
       - ./app.py:/usr/src/app/app.py
       - ./app_sidebar_collapsible.py:/usr/src/app/app_sidebar_collapsible.py
+      - ./tests:/usr/src/app/tests
     deploy:
       restart_policy:
           condition: on-failure
   db:
-    image: mongo:8.0.4
+    extends:
+      file: docker-compose.images.yml
+      service: db
     deploy:
       replicas: 1
       restart_policy:
         condition: on-failure
     volumes:
       - mongo-data:/data/db
-    networks:
-       - emission
     ports:
       - "27017:27017"
-
-networks:
-  emission:
 
 volumes:
   mongo-data:

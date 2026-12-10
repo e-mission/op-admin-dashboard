@@ -17,8 +17,5 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Build the test image
-      run: docker compose -f docker-compose.tests.yml build
-
-    - name: Run the tests
-      run: docker compose -f docker-compose.tests.yml run --rm dashboard-tests
+    - name: Build and run the tests
+      run: docker compose -f docker-compose.tests.yml up --exit-code-from dashboard-tests
