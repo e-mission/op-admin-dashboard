@@ -31,9 +31,10 @@ This runs two tests:
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
 
 Production uses the `dashboard-base` image, built directly from
-`e-mission-server:v5.0.0`. Development and tests share the `dashboard-test`
-image, which adds test dependencies and the server's `emission` package from
-the published `e-mission-server:v5.0.0-test` image. Both stacks mount the
+the server release pinned in [`docker/Dockerfile`](docker/Dockerfile).
+Development and tests share the `dashboard-test` image, which inherits the
+same server version and `emission` package from `dashboard-base` and adds
+test dependencies. Both stacks mount the
 dashboard source and tests from the working tree. Shared image and MongoDB
 healthcheck definitions live in `docker-compose.images.yml`.
 
