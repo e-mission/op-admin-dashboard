@@ -57,7 +57,7 @@ def create_lines_map(coordinates):
     # iterate by 2 since coordinates stores start and end pairwise
     for i in range(0, len(coordinates['lon']), 2):
         traces.append(
-            go.Scattermapbox(
+            go.Scattermap(
                 mode="markers+lines",
                 lon=[coordinates['lon'][i], coordinates['lon'][i+1]],
                 lat=[coordinates['lat'][i], coordinates['lat'][i+1]],
@@ -68,14 +68,14 @@ def create_lines_map(coordinates):
         )
 
     fig = go.Figure(data=traces)
-    (zoom, center) = get_mapbox_zoom_and_center(coordinates)
+    (zoom, center) = get_map_zoom_and_center(coordinates)
     fig.update_layout(
         showlegend=False,
         margin={'l': 0, 't': 30, 'b': 0, 'r': 0},
-        mapbox_style="open-street-map",
-        mapbox_center_lon=center[0],
-        mapbox_center_lat=center[1],
-        mapbox_zoom=zoom,
+        map_style="open-street-map",
+        map_center_lon=center[0],
+        map_center_lat=center[1],
+        map_zoom=zoom,
         height=650,
     )
 
@@ -126,19 +126,19 @@ def create_heatmap_fig(coordinates):
     fig = go.Figure()
     if coordinates.get('lat'):
         fig.add_trace(
-            go.Densitymapbox(
+            go.Densitymap(
                 lon=coordinates['lon'],
                 lat=coordinates['lat'],
                 name = '',
                 
             )
         )
-        (zoom, center) = get_mapbox_zoom_and_center(coordinates)
+        (zoom, center) = get_map_zoom_and_center(coordinates)
         fig.update_layout(
-            mapbox_style='open-street-map',
-            mapbox_center_lon=center[0],
-            mapbox_center_lat=center[1],
-            mapbox_zoom=zoom,
+            map_style='open-street-map',
+            map_center_lon=center[0],
+            map_center_lat=center[1],
+            map_zoom=zoom,
             margin={"r": 0, "t": 30, "l": 0, "b": 0},
             height=650,
         )
@@ -146,10 +146,9 @@ def create_heatmap_fig(coordinates):
 
 
 # derived from https://community.plotly.com/t/dynamic-zoom-for-mapbox/32658/12
-# workaround until dash team implements dynamic zoom on mapbox Scattermapbox and Densitymapbox
-def get_mapbox_zoom_and_center(coords):
+def get_map_zoom_and_center(coords):
     if (not coords.get('lon') or not coords.get('lat') or len(coords['lon']) != len(coords['lat'])):
-        logging.error("Invalid input to get_mapbox_zoom_and_center, coords: " + str(coords))
+        logging.error("Invalid input to get_map_zoom_and_center, coords: " + str(coords))
         return 0, (0, 0)
     min_lonlat = (min(coords['lon']), min(coords['lat']))
     max_lonlat = (max(coords['lon']), max(coords['lat']))
@@ -166,11 +165,11 @@ def create_bubble_fig(coordinates):
     fig = go.Figure()
     if coordinates.get('lon'):
         fig.add_trace(
-            go.Scattermapbox(
+            go.Scattermap(
                 lat=coordinates['lat'],
                 lon=coordinates['lon'],
                 mode='markers',
-                marker=go.scattermapbox.Marker(
+                marker=go.scattermap.Marker(
                     size=9,
                     color=coordinates['color'],
                 ),
@@ -178,14 +177,14 @@ def create_bubble_fig(coordinates):
                 hoverinfo='text',
             )
         )
-        (zoom, center) = get_mapbox_zoom_and_center(coordinates)
+        (zoom, center) = get_map_zoom_and_center(coordinates)
         fig.update_layout(
             autosize=True,
-            mapbox_style='open-street-map',
-            mapbox_center_lon=center[0],
-            mapbox_center_lat=center[1],
-            mapbox_zoom=zoom,
-            mapbox_bearing=0,
+            map_style='open-street-map',
+            map_center_lon=center[0],
+            map_center_lat=center[1],
+            map_zoom=zoom,
+            map_bearing=0,
             margin={'r': 0, 't': 30, 'l': 0, 'b': 0},
             height=650,
         )

@@ -24,9 +24,11 @@ The smoke tests verify both HTTP connectivity and browser rendering of the authe
 docker-compose -f docker-compose.tests.yml up --exit-code-from dashboard-tests
 ```
 
-This runs two tests:
+This runs the following tests:
 - **`test_app_connectivity`** - Verifies HTTP 401 response from the app (login required)
 - **`test_app_renders_in_browser`** - Logs in with test credentials (user: `hello`, password: `world`), verifies the authenticated page renders in a headless Chromium browser, checks for browser console ERRORs (React version mismatches, CSP violations, component errors, etc.), and reports all application-level errors (500 responses, callback failures)
+
+- **`test_trip_map_callback_with_data`** - Sends a synthetic trip to the Map page callback and verifies that heatmap, bubble, and trip-line figures contain the trip endpoints. It does not need seeded trips or external map tiles.
 
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
 

@@ -43,7 +43,6 @@ services:
       - dashboard
     volumes:
       - ./tests:/usr/src/app/tests
-    command: bash -c "source setup/activate.sh && pytest tests/test_app_startup.py -v -s"
 
   db:
     extends:

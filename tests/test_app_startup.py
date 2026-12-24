@@ -4,35 +4,10 @@ Connects to running app service and verifies both HTTP and browser rendering.
 Does not start a subprocess - assumes app is already running in a container.
 """
 import http.client as httplib
-import os
-import socket as socket_module
-import time as time_module
 
 import playwright.sync_api as playwright_sync
 
-STARTUP_TIMEOUT_SECS = 60
-
-# When running in docker-compose, the app is accessible via the service name
-# When running locally, it's at localhost:8050
-APP_HOST = os.environ.get("APP_HOST", "localhost")
-APP_PORT = int(os.environ.get("APP_PORT", "8050"))
-
-
-def _wait_for_app_connectivity(url):
-    """Helper: Wait for app to be accessible via HTTP."""
-    deadline = time_module.time() + STARTUP_TIMEOUT_SECS
-    while time_module.time() < deadline:
-        try:
-            sock = socket_module.socket(socket_module.AF_INET, socket_module.SOCK_STREAM)
-            result = sock.connect_ex((APP_HOST, APP_PORT))
-            sock.close()
-            if result == 0:
-                time_module.sleep(1)  # Give it a moment to fully initialize
-                return
-        except Exception:
-            pass
-        time_module.sleep(1)
-    raise RuntimeError(f"App not accessible at {url} within {STARTUP_TIMEOUT_SECS}s")
+from dashboard_test_helpers import APP_HOST, APP_PORT, _wait_for_app_connectivity
 
 
 def test_app_connectivity():
