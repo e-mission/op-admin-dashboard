@@ -29,6 +29,7 @@ This runs the following tests:
 - **`test_app_renders_in_browser`** - Logs in with test credentials (user: `hello`, password: `world`), verifies the authenticated page renders in a headless Chromium browser, checks for browser console ERRORs (React version mismatches, CSP violations, component errors, etc.), and reports all application-level errors (500 responses, callback failures)
 
 - **`test_trip_map_callback_with_data`** - Sends a synthetic trip to the Map page callback and verifies that heatmap, bubble, and trip-line figures contain the trip endpoints. It does not need seeded trips or external map tiles.
+- **`test_users_table_with_incomplete_profiles`** - Checks the Users grid with complete and partial profiles, including manufacturer, last sync time, numeric trip counts, and percentages.
 
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
 
