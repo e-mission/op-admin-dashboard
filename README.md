@@ -28,6 +28,7 @@ This runs the following tests:
 - **`test_app_connectivity`** - Verifies HTTP 401 response from the app (login required)
 - **`test_app_renders_in_browser`** - Logs in with test credentials (user: `hello`, password: `world`), verifies the authenticated page renders in a headless Chromium browser, checks for browser console ERRORs (React version mismatches, CSP violations, component errors, etc.), and reports all application-level errors (500 responses, callback failures)
 
+- **`test_page_load`** - Opens Data, Map, Tokens, Segment average trip time, Push notification, and Settings in authenticated Chromium sessions. Checks the HTTP response and each page's visible heading without submitting forms or triggering user actions.
 - **`test_trip_map_callback_with_data`** - Sends a synthetic trip to the Map page callback and verifies that heatmap, bubble, and trip-line figures contain the trip endpoints. It does not need seeded trips or external map tiles.
 - **`test_users_table_with_incomplete_profiles`** - Checks the Users grid with complete and partial profiles, including manufacturer, last sync time, numeric trip counts, and percentages.
 

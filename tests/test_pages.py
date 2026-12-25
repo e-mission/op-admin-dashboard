@@ -4,6 +4,48 @@ import pytest
 from dashboard_test_helpers import APP_HOST, APP_PORT, _wait_for_app_connectivity
 
 
+@pytest.fixture
+def dashboard_browser():
+    _wait_for_app_connectivity(f"http://{APP_HOST}:{APP_PORT}")
+    with playwright_sync.sync_playwright() as p:
+        browser = p.chromium.launch()
+        yield browser
+        browser.close()
+
+
+@pytest.mark.parametrize(("path", "heading"), [
+    ("/data", "Data"),
+    ("/map", "Map"),
+    ("/tokens", "Tokens"),
+    ("/segment_trip_time", "Segment average trip time"),
+    ("/push_notification", "Push notification"),
+    ("/settings", "Settings"),
+])
+def test_page_load(dashboard_browser, path, heading):
+    url = f"http://{APP_HOST}:{APP_PORT}"
+    page = dashboard_browser.new_page(http_credentials={"username": "hello", "password": "world"})
+    server_errors = []
+
+    def capture_server_error(response):
+        if response.url.startswith(url + "/") and response.status >= 500:
+            request = response.request
+            endpoint = response.url.split("?", 1)[0]
+            detail = ""
+            if endpoint.endswith("/_dash-update-component") and request.method == "POST":
+                detail = f" (output: {request.post_data_json.get('output')})"
+            server_errors.append(f"{response.status} {request.method} {endpoint}{detail}")
+
+    page.on("response", capture_server_error)
+    try:
+        response = page.goto(url + path, wait_until="domcontentloaded")
+        assert response is not None and response.ok
+        page.get_by_role("heading", name=heading, exact=True).wait_for()
+        page.wait_for_load_state("networkidle")
+        assert not server_errors, f"Loading {path} generated server errors:\n" + "\n".join(server_errors)
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize(("map_type", "trace_type"), [
     ("heatmap", "densitymap"),
     ("bubble", "scattermap"),
