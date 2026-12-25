@@ -177,7 +177,7 @@ def render_content(tab, store_uuids, store_excluded_uuids, store_trips, store_su
                     if 'total_trips' in users_df.columns and 'labeled_trips' in users_df.columns:
                         loc = users_df.columns.get_loc('labeled_trips') + 1
                         pct = (users_df['labeled_trips'] / users_df['total_trips'])
-                        users_df.insert(loc, 'labeled_trips_pct', pct.apply(lambda x: f"{x:.1%}"))
+                        users_df.insert(loc, 'labeled_trips_pct', pct.map("{:.1%}".format, na_action="ignore"))
 
                     logging.debug(f"Callback - {selected_tab} Stage 5: Returning appended data to update the UI.")
                     content = html.Div([
@@ -426,7 +426,6 @@ def hide_cols(humanize, expand_user_input, columnDefs):
 
 def populate_datatable(df, store_uuids, table_id):
     with ect.Timer() as total_timer:
-        df.fillna("N/A", inplace=True)
         # Stage 1: Check if df is a DataFrame and raise PreventUpdate if not
         with ect.Timer() as stage1_timer:
             if not isinstance(df, pd.DataFrame):
@@ -453,7 +452,7 @@ def populate_datatable(df, store_uuids, table_id):
             result = html.Div([
               dag.AgGrid(
                 id={'type': 'data_table', 'id': table_id},
-                rowData=df.to_dict('records'),
+                rowData=df.astype(object).where(df.notna(), "N/A").to_dict('records'),
                 columnDefs=[{"field": i, "headerName": i.replace('data:', '')} for i in df.columns],
                 defaultColDef={ "sortable": True, "filter": True },
                 columnSize="autoSize",
