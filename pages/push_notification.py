@@ -14,6 +14,7 @@ import json
 import emission.storage.decorations.user_queries as esdu
 import emission.core.wrapper.user as ecwu
 import emission.net.ext_service.push.notify_usage as pnu
+from utils.constants import VALID_UUIDS_COLS
 from utils.permissions import has_permission, config
 
 configured_subgroups = config.get('opcode', {}).get('subgroups')
@@ -135,6 +136,8 @@ layout = html.Div([
 )
 def populate_users(uuids_data):
     uuids_df = pd.DataFrame(uuids_data.get('data'))
+    if uuids_df.empty:
+        uuids_df = pd.DataFrame(columns=VALID_UUIDS_COLS)
     if uuids_perm and tokens_perm:
         labels = (uuids_df['user_token'] + '\n(' + uuids_df['user_id'] + ')').tolist()
     elif tokens_perm:
