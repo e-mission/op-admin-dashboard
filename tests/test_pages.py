@@ -50,6 +50,19 @@ def test_page_load(dashboard_browser, path, heading):
         page.close()
 
 
+def test_map_can_fetch_openstreetmap_tiles(dashboard_browser):
+    page = dashboard_browser.new_page(http_credentials={"username": "hello", "password": "world"})
+    tile = "https://tile.openstreetmap.org/0/0/0.png"
+    try:
+        page.route(tile, lambda route: route.fulfill(
+            status=200, headers={"Access-Control-Allow-Origin": "*"}, body=b"tile fixture"
+        ))
+        page.goto(f"http://{APP_HOST}:{APP_PORT}/map", wait_until="domcontentloaded")
+        assert page.evaluate("url => fetch(url).then(response => response.text())", tile) == "tile fixture"
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize(("map_type", "trace_type"), [
     ("heatmap", "densitymap"),
     ("bubble", "scattermap"),
@@ -61,7 +74,6 @@ def test_trip_map_callback_with_data(map_type, trace_type):
     trip = {
         "start_coordinates": [-122.4, 37.7],
         "end_coordinates": [-122.3, 37.8],
-        "mode_confirm_color": "blue",
     }
     with playwright_sync.sync_playwright() as p:
         client = p.request.new_context(
@@ -72,7 +84,9 @@ def test_trip_map_callback_with_data(map_type, trace_type):
             "outputs": {"id": "trip-map-row", "property": "children"},
             "changedPropIds": ["store-map-trips.data"],
             "inputs": [
-                {"id": "store-map-trips", "property": "data", "value": [trip]},
+                {"id": "store-map-trips", "property": "data", "value": [
+                    trip, {"start_coordinates": [-123, 38], "end_coordinates": [-124, 39]},
+                ]},
                 {"id": "map-type-dropdown", "property": "value", "value": map_type},
                 [], [],  # No matching filter dropdown values or IDs
             ],
@@ -84,8 +98,12 @@ def test_trip_map_callback_with_data(map_type, trace_type):
                       if child["type"] == "Graph")
         trace, = figure["data"]
         assert trace["type"] == trace_type
-        assert trace["lon"] == [-122.4, -122.3]
-        assert trace["lat"] == [37.7, 37.8]
+        gap = [None] if map_type == "lines" else []
+        assert trace["lon"] == [-122.4, -122.3] + gap + [-123, -124]
+        assert trace["lat"] == [37.7, 37.8] + gap + [38, 39]
+        if map_type == "lines":
+            assert trace["text"][2] is None
+            assert "[-123, 38]" in trace["text"][3]
         assert figure["layout"]["map"]["style"] == "open-street-map"
 
 

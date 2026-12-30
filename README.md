@@ -30,6 +30,7 @@ This runs the following tests:
 
 - **`test_page_load`** - Opens Data, Map, Tokens, Segment average trip time, Push notification, and Settings in authenticated Chromium sessions. Checks each page's heading and fails on dashboard HTTP 5xx responses, including initial Dash callbacks, without submitting forms or clicking Send.
 - **`test_trip_map_callback_with_data`** - Sends a synthetic trip to the Map page callback and verifies that heatmap, bubble, and trip-line figures contain the trip endpoints. It does not need seeded trips or external map tiles.
+- **`test_map_can_fetch_openstreetmap_tiles`** - Checks that the browser's content security policy allows a map tile request, using a local response instead of contacting the tile server.
 - **`test_confirmed_trip_records_keep_numeric_coordinate_pairs`** - Checks that the confirmed-trip query keeps GeoJSON endpoints as numeric pairs in the records consumed by the map.
 - **`test_users_table_with_incomplete_profiles`** - Checks the Users grid with complete and partial profiles, including manufacturer, last sync time, numeric trip counts, and percentages.
 - **`test_token_table_with_uncached_qr_codes`** - Checks that the Tokens grid shows `(click to reveal)` for uncached tokens and preserves cached QR codes.
