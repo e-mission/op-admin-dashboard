@@ -30,6 +30,7 @@ This runs the following tests:
 
 - **`test_page_load`** - Opens Data, Map, Tokens, Segment average trip time, Push notification, and Settings in authenticated Chromium sessions. Checks each page's heading and fails on dashboard HTTP 5xx responses, including initial Dash callbacks, without submitting forms or clicking Send.
 - **`test_trip_map_callback_with_data`** - Sends a synthetic trip to the Map page callback and verifies that heatmap, bubble, and trip-line figures contain the trip endpoints. It does not need seeded trips or external map tiles.
+- **`test_confirmed_trip_records_keep_numeric_coordinate_pairs`** - Checks that the confirmed-trip query keeps GeoJSON endpoints as numeric pairs in the records consumed by the map.
 - **`test_users_table_with_incomplete_profiles`** - Checks the Users grid with complete and partial profiles, including manufacturer, last sync time, numeric trip counts, and percentages.
 - **`test_token_table_with_uncached_qr_codes`** - Checks that the Tokens grid shows `(click to reveal)` for uncached tokens and preserves cached QR codes.
 
@@ -40,7 +41,9 @@ the server release pinned in [`docker/Dockerfile`](docker/Dockerfile).
 Development and tests share the `dashboard-test` image, which inherits the
 same server version and `emission` package from `dashboard-base` and adds
 test dependencies. Both stacks mount the
-dashboard source and tests from the working tree. Shared image and MongoDB
+dashboard source and tests from the working tree. The Compose test runner
+mounts `pages/` and `utils/` read-only so unit tests import local edits
+without an image rebuild. Shared image and MongoDB
 healthcheck definitions live in `docker-compose.images.yml`.
 
 To run the smoke tests against the dashboard started by the development stack,
