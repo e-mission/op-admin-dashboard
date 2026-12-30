@@ -186,7 +186,7 @@ def populate_datatable(uuids, tokens, qrcodes):
     if not tokens:
         return None
     df = pd.DataFrame({'token': tokens})
-    df['qr_code'] = df['token'].map(qrcodes).fillna('(click to reveal)')
+    df['qr_code'] = [qrcodes.get(token, '(click to reveal)') for token in tokens]
     uuids_records = uuids.get('data', [])
     df['in_use'] = df.apply(
         lambda row: any(uuid['user_email'] == row['token']

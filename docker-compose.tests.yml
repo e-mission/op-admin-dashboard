@@ -43,6 +43,8 @@ services:
       - dashboard
     volumes:
       - ./tests:/usr/src/app/tests
+      - ./pages:/usr/src/app/pages:ro
+      - ./utils:/usr/src/app/utils:ro
 
   db:
     extends:

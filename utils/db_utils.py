@@ -198,6 +198,8 @@ def query_confirmed_trips(start_date: str, end_date: str, tz: str):
                     )
                 df = df[[c for c in allowed_cols if c in df.columns]]
                 for col in df.select_dtypes(include=['object']).columns:
+                    if col in ('data.start_loc.coordinates', 'data.end_loc.coordinates'):
+                        continue  # The map and Data page index these as [longitude, latitude].
                     df[col] = df[col].apply(
                         lambda x: esj.wrapped_dumps(x)
                         if isinstance(x, (dict, list, tuple))
