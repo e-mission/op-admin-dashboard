@@ -1,3 +1,7 @@
+import base64
+import io
+import zipfile
+
 import playwright.sync_api as playwright_sync
 import pytest
 
@@ -130,6 +134,31 @@ def test_users_table_with_incomplete_profiles():
         assert complete["labeled_trips_pct"] == "50.0%"
         assert incomplete["total_trips"] == "N/A"
         assert incomplete["labeled_trips_pct"] == "N/A"
+
+
+def test_export_token_qr_codes():
+    url = f"http://{APP_HOST}:{APP_PORT}"
+    _wait_for_app_connectivity(url)
+    tokens = ["export-test-one", "export-test-two"]
+    with playwright_sync.sync_playwright() as p:
+        client = p.request.new_context(
+            base_url=url, http_credentials={"username": "hello", "password": "world"}
+        )
+        response = client.post("/_dash-update-component", data={
+            "output": "download-tokens.data",
+            "outputs": {"id": "download-tokens", "property": "data"},
+            "changedPropIds": ["token-export.n_clicks"],
+            "inputs": [{"id": "token-export", "property": "n_clicks", "value": 1}],
+            "state": [{"id": "store-tokens", "property": "data", "value": tokens}],
+        })
+        assert response.ok, f"QR export returned {response.status}: {response.text()}"
+        download = response.json()["response"]["download-tokens"]["data"]
+        assert download["filename"] == "tokens.zip"
+        assert download["base64"] is True
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(download["content"], validate=True))) as archive:
+            assert sorted(archive.namelist()) == [f"{token}.png" for token in tokens]
+            for name in archive.namelist():
+                assert archive.read(name).startswith(b"\x89PNG\r\n\x1a\n")
 
 
 @pytest.mark.parametrize("cache", [{}, {"first": "cached QR"}], ids=["empty", "partial"])

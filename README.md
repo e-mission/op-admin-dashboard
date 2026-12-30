@@ -33,6 +33,7 @@ This runs the following tests:
 - **`test_confirmed_trip_records_keep_numeric_coordinate_pairs`** - Checks that the confirmed-trip query keeps GeoJSON endpoints as numeric pairs in the records consumed by the map.
 - **`test_users_table_with_incomplete_profiles`** - Checks the Users grid with complete and partial profiles, including manufacturer, last sync time, numeric trip counts, and percentages.
 - **`test_token_table_with_uncached_qr_codes`** - Checks that the Tokens grid shows `(click to reveal)` for uncached tokens and preserves cached QR codes.
+- **`test_export_token_qr_codes`** - Exports synthetic tokens and verifies that the ZIP download contains a PNG for each token.
 
 The tests use the same environment configuration as production deployment, including `REACT_VERSION: "19.2.4"`, `DASH_DEBUG_MODE: False`, and production-equivalent settings via `docker-compose.tests.yml`.
 
