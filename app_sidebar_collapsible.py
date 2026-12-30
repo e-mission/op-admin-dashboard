@@ -444,6 +444,7 @@ extra_csp_url = [
 csp = {
        'default-src': ["'self'", "'unsafe-inline'"] + extra_csp_url
       }
+csp['connect-src'] = csp['default-src'] + ["https://tile.openstreetmap.org"]
 if (os.getenv('DASH_DEBUG_MODE', '').lower() == 'true' and
         os.getenv('DASH_DEV_ALLOW_EVAL', '').lower() == 'true'):
     csp['script-src'] = csp['default-src'] + ["'unsafe-eval'"]

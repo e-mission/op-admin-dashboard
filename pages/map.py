@@ -53,21 +53,19 @@ intro = """## Map"""
 
 
 def create_lines_map(coordinates):
-    traces = []
-    # iterate by 2 since coordinates stores start and end pairwise
+    by_color = defaultdict(lambda: {'lon': [], 'lat': [], 'text': []})
     for i in range(0, len(coordinates['lon']), 2):
-        traces.append(
-            go.Scattermap(
-                mode="markers+lines",
-                lon=[coordinates['lon'][i], coordinates['lon'][i+1]],
-                lat=[coordinates['lat'][i], coordinates['lat'][i+1]],
-                marker={'size': 9, 'color': coordinates['color'][i]},
-                text=coordinates['text'],
-                hoverinfo='text',
-            )
-        )
+        group = by_color[coordinates['color'][i]]
+        for key, values in group.items():
+            if values:
+                values.append(None)  # Break the line between unrelated trips.
+            values.extend(coordinates[key][i:i+2])
 
-    fig = go.Figure(data=traces)
+    fig = go.Figure(data=[
+        go.Scattermap(mode="markers+lines", **group, hoverinfo='text',
+                      marker={'size': 9, 'color': color}, line={'color': color})
+        for color, group in by_color.items()
+    ])
     (zoom, center) = get_map_zoom_and_center(coordinates)
     fig.update_layout(
         showlegend=False,
@@ -116,7 +114,8 @@ def get_map_coordinates(filtered_trips, map_type):
         coordinates['lat'].extend([trip['start_coordinates'][1], trip['end_coordinates'][1]])
         color = (trip.get('mode_confirm_color')
                  or trip.get('data.primary_ble_sensed_mode_color')
-                 or trip.get('data.primary_sensed_mode_color'))
+                 or trip.get('data.primary_sensed_mode_color')
+                 or 'gray')
         coordinates['color'].extend([color, color])
         (start_hover_text, end_hover_text) = get_start_and_end_hover_text(trip, map_type)
         coordinates['text'].extend([start_hover_text, end_hover_text])
