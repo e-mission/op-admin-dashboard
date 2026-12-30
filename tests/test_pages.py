@@ -130,3 +130,31 @@ def test_users_table_with_incomplete_profiles():
         assert complete["labeled_trips_pct"] == "50.0%"
         assert incomplete["total_trips"] == "N/A"
         assert incomplete["labeled_trips_pct"] == "N/A"
+
+
+@pytest.mark.parametrize("cache", [{}, {"first": "cached QR"}], ids=["empty", "partial"])
+def test_token_table_with_uncached_qr_codes(cache):
+    url = f"http://{APP_HOST}:{APP_PORT}"
+    _wait_for_app_connectivity(url)
+    with playwright_sync.sync_playwright() as p:
+        client = p.request.new_context(
+            base_url=url, http_credentials={"username": "hello", "password": "world"}
+        )
+        response = client.post("/_dash-update-component", data={
+            "output": "token-table.children",
+            "outputs": {"id": "token-table", "property": "children"},
+            "changedPropIds": ["store-tokens.data"],
+            "inputs": [
+                {"id": "store-uuids", "property": "data", "value": {"data": []}},
+                {"id": "store-tokens", "property": "data", "value": ["first", "second"]},
+                {"id": "store-qrcodes", "property": "data", "value": cache},
+            ],
+            "state": [],
+        })
+        assert response.ok, f"Tokens callback returned {response.status}: {response.text()}"
+        table = response.json()["response"]["token-table"]["children"]
+        grid = next(child for child in table["props"]["children"] if child["type"] == "AgGrid")
+        assert [(row["token"], row["qr_code"]) for row in grid["props"]["rowData"]] == [
+            ("first", cache.get("first", "(click to reveal)")),
+            ("second", "(click to reveal)"),
+        ]
